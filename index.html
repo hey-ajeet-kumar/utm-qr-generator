@@ -55,7 +55,12 @@
     .btn-ghost { background: #1f2937; color: #e5e7eb; }
 
     .qr-wrap { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
-    canvas { background: #fff; padding: 10px; border-radius: 12px; max-width: 100%; height: auto; }
+    .qr-stage {
+      width: 240px; height: 240px; background: #fff; padding: 10px; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center; overflow: hidden;
+    }
+    canvas, img#qrImg { width: 100%; height: 100%; object-fit: contain; display: none; }
+    .status { font-size: 0.78rem; color: var(--muted); min-height: 18px; text-align: center; }
     .color-row { display: flex; gap: 12px; width: 100%; }
     .color-row input[type="color"] { height: 40px; padding: 2px; }
     footer { text-align: center; margin-top: 28px; color: var(--muted); font-size: 0.85rem; }
@@ -114,7 +119,11 @@
       </div>
 
       <div class="card qr-wrap">
-        <canvas id="qrCanvas" width="240" height="240"></canvas>
+        <div class="qr-stage">
+          <canvas id="qrCanvas" width="240" height="240"></canvas>
+          <img id="qrImg" alt="Generated QR Code" crossorigin="anonymous" />
+        </div>
+        <div class="status" id="qrStatus">Link daalne par QR banega</div>
         <div class="color-row">
           <div style="flex:1;">
             <label for="qrDark">QR Color</label>
@@ -133,6 +142,7 @@
 
   <script>
     const el = (id) => document.getElementById(id);
+    let activeMode = 'none';
 
     function buildUrl() {
       const raw = el('baseUrl').value.trim();
@@ -151,14 +161,47 @@
       return url.toString();
     }
 
+    function showFallbackImg(finalUrl) {
+      const dark = el('qrDark').value.replace('#', '');
+      const light = el('qrLight').value.replace('#', '');
+      const apiUrl = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&color=${dark}&bgcolor=${light}&data=${encodeURIComponent(finalUrl)}`;
+      const img = el('qrImg');
+      el('qrCanvas').style.display = 'none';
+      img.style.display = 'block';
+      img.src = apiUrl;
+      activeMode = 'img';
+      el('qrStatus').textContent = 'QR ready (fallback mode)';
+    }
+
     async function renderAll() {
       const finalUrl = buildUrl();
       el('finalUrlBox').textContent = finalUrl || 'Koi bhi valid link dalein...';
-      if (!finalUrl || typeof QRCode === 'undefined') return;
-      await QRCode.toCanvas(el('qrCanvas'), finalUrl, {
-        width: 240, margin: 1,
-        color: { dark: el('qrDark').value, light: el('qrLight').value }
-      });
+      if (!finalUrl) {
+        el('qrCanvas').style.display = 'none';
+        el('qrImg').style.display = 'none';
+        el('qrStatus').textContent = 'Link daalne par QR banega';
+        activeMode = 'none';
+        return;
+      }
+
+      if (typeof QRCode !== 'undefined' && QRCode.toCanvas) {
+        try {
+          await QRCode.toCanvas(el('qrCanvas'), finalUrl, {
+            width: 240,
+            margin: 1,
+            color: { dark: el('qrDark').value, light: el('qrLight').value }
+          });
+          el('qrImg').style.display = 'none';
+          el('qrCanvas').style.display = 'block';
+          activeMode = 'canvas';
+          el('qrStatus').textContent = 'QR ready';
+          return;
+        } catch {
+          showFallbackImg(finalUrl);
+          return;
+        }
+      }
+      showFallbackImg(finalUrl);
     }
 
     el('toggleUtm').addEventListener('click', () => {
@@ -188,10 +231,14 @@
     });
 
     el('downloadBtn').addEventListener('click', () => {
-      const a = document.createElement('a');
-      a.download = 'acsa-qr-code.png';
-      a.href = el('qrCanvas').toDataURL('image/png');
-      a.click();
+      if (activeMode === 'canvas') {
+        const a = document.createElement('a');
+        a.download = 'acsa-qr-code.png';
+        a.href = el('qrCanvas').toDataURL('image/png');
+        a.click();
+      } else if (activeMode === 'img' && el('qrImg').src) {
+        window.open(el('qrImg').src, '_blank', 'noopener');
+      }
     });
 
     renderAll();
