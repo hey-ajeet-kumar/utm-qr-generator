@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UTM Link & QR Code Generator | Ajeet Craft & Scale Agency (AC&SA)</title>
+  <meta name="description" content="Create UTM-tagged marketing links and downloadable QR codes directly in your browser. Built by Ajeet Kumar (AC&SA)." />
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #111827;
+      --border: #1f2937;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --primary: #3b82f6;
+      --ok: #10b981;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 20px; line-height: 1.5; }
+    .wrap { max-width: 780px; margin: 0 auto; }
+    header { text-align: center; padding: 14px 0 22px; }
+    header h1 { font-size: 1.65rem; color: #fff; }
+    header p { color: var(--muted); font-size: 0.92rem; margin-top: 4px; }
+
+    .grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    @media (min-width: 720px) { .grid { grid-template-columns: 1.2fr 0.8fr; } }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+    label { display: block; font-size: 0.85rem; color: #cbd5e1; margin-top: 12px; margin-bottom: 5px; }
+    label:first-child { margin-top: 0; }
+    input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid #374151;
+      background: #0f172a;
+      color: #fff;
+      font-size: 0.92rem;
+    }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+    button {
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-ok { background: var(--ok); color: #052e16; }
+    .btn-ghost { background: #1f2937; color: #e5e7eb; }
+
+    .output-box {
+      margin-top: 14px;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.85rem;
+      word-break: break-all;
+      color: #93c5fd;
+    }
+
+    .qr-wrap { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
+    canvas { background: #fff; padding: 10px; border-radius: 12px; max-width: 100%; height: auto; }
+    .color-row { display: flex; gap: 12px; width: 100%; }
+    .color-row input[type="color"] { height: 40px; padding: 2px; }
+
+    footer { text-align: center; margin-top: 28px; color: var(--muted); font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>UTM Link & QR Code Generator</h1>
+      <p>LinkedIn captions, campaigns & bio links ke liye instant UTM URL aur QR</p>
+    </header>
+
+    <div class="grid">
+      <div class="card">
+        <label for="baseUrl">Website URL *</label>
+        <input id="baseUrl" type="url" placeholder="https://example.com/offer" />
+
+        <div class="row2">
+          <div>
+            <label for="source">UTM Source</label>
+            <input id="source" type="text" value="linkedin" placeholder="linkedin" />
+          </div>
+          <div>
+            <label for="medium">UTM Medium</label>
+            <input id="medium" type="text" value="social" placeholder="social / cpc" />
+          </div>
+        </div>
+
+        <div class="row2">
+          <div>
+            <label for="campaign">UTM Campaign</label>
+            <input id="campaign" type="text" placeholder="founder_post_dec" />
+          </div>
+          <div>
+            <label for="content">UTM Content (Optional)</label>
+            <input id="content" type="text" placeholder="carousel_cta" />
+          </div>
+        </div>
+
+        <div class="output-box" id="finalUrlBox">URL yahan banega...</div>
+
+        <div class="actions">
+          <button class="btn-primary" id="generateBtn" type="button">Generate</button>
+          <button class="btn-ghost" id="copyBtn" type="button">Copy Link</button>
+          <button class="btn-ok" id="downloadBtn" type="button">Download QR</button>
+        </div>
+      </div>
+
+      <div class="card qr-wrap">
+        <canvas id="qrCanvas" width="240" height="240"></canvas>
+        <div class="color-row">
+          <div style="flex:1;">
+            <label for="qrDark">QR Color</label>
+            <input id="qrDark" type="color" value="#0b1120" />
+          </div>
+          <div style="flex:1;">
+            <label for="qrLight">BG Color</label>
+            <input id="qrLight" type="color" value="#ffffff" />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer>Built by <strong>Ajeet Kumar</strong> • <strong>Ajeet Craft & Scale Agency (AC&SA)</strong></footer>
+  </div>
+
+  <script>
+    const el = (id) => document.getElementById(id);
+
+    function buildUrl() {
+      const raw = el('baseUrl').value.trim();
+      if (!raw) return '';
+      let url;
+      try {
+        url = new URL(raw.startsWith('http') ? raw : 'https://' + raw);
+      } catch {
+        return '';
+      }
+      const params = [
+        ['utm_source', el('source').value.trim()],
+        ['utm_medium', el('medium').value.trim()],
+        ['utm_campaign', el('campaign').value.trim()],
+        ['utm_content', el('content').value.trim()]
+      ];
+      for (const [k, v] of params) {
+        if (v) url.searchParams.set(k, v);
+      }
+      return url.toString();
+    }
+
+    async function renderAll() {
+      const finalUrl = buildUrl();
+      el('finalUrlBox').textContent = finalUrl || 'Valid website URL daalein...';
+      if (!finalUrl || typeof QRCode === 'undefined') return;
+
+      await QRCode.toCanvas(el('qrCanvas'), finalUrl, {
+        width: 240,
+        margin: 1,
+        color: {
+          dark: el('qrDark').value,
+          light: el('qrLight').value
+        }
+      });
+    }
+
+    el('generateBtn').addEventListener('click', renderAll);
+    ['baseUrl', 'source', 'medium', 'campaign', 'content', 'qrDark', 'qrLight'].forEach((id) => {
+      el(id).addEventListener('input', renderAll);
+    });
+
+    el('copyBtn').addEventListener('click', async () => {
+      const text = el('finalUrlBox').textContent;
+      if (!text.startsWith('http')) return;
+      await navigator.clipboard.writeText(text);
+      el('copyBtn').textContent = 'Copied!';
+      setTimeout(() => (el('copyBtn').textContent = 'Copy Link'), 1200);
+    });
+
+    el('downloadBtn').addEventListener('click', () => {
+      const canvas = el('qrCanvas');
+      const a = document.createElement('a');
+      a.download = 'acsa-utm-qr.png';
+      a.href = canvas.toDataURL('image/png');
+      a.click();
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>
