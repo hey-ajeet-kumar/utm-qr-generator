@@ -7,7 +7,7 @@
   <meta name="description" content="Create custom QR codes with optional UTM tracking, UPI payment QR, and WhatsApp chat links instantly in your browser. Free online tool by Ajeet Kumar, Founder of Ajeet Craft & Scale Agency (AC&SA / ACSA)." />
   <meta name="keywords" content="QR code generator with UTM, free QR maker India, UPI QR generator, WhatsApp link QR, Ajeet Kumar, Ajeet Craft and Scale Agency, ACSA, AC&SA" />
   <meta name="author" content="Ajeet Kumar" />
-  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
+  <script src="https://jsdelivr.net"></script>
   <style>
     :root {
       --bg: #0b1120; --card: #111827; --border: #1f2937;
@@ -24,7 +24,6 @@
     header h1 { font-size: 1.75rem; color: #fff; }
     header p { color: var(--muted); font-size: 0.94rem; margin-top: 4px; }
 
-    /* Future AdSense / Affiliate Banner Slot */
     .ad-banner {
       background: rgba(31, 41, 55, 0.45); border: 1px dashed #374151; border-radius: 10px;
       padding: 10px 14px; text-align: center; margin-bottom: 18px; font-size: 0.84rem; color: var(--muted);
@@ -85,7 +84,6 @@
     .color-row { display: flex; gap: 12px; width: 100%; }
     .color-row input[type="color"] { height: 40px; padding: 2px; cursor: pointer; }
 
-    /* Inbound Agency Lead Box */
     .agency-box {
       margin-top: 22px; background: linear-gradient(135deg, #111827, #1e293b);
       border: 1px solid #334155; border-radius: 14px; padding: 18px;
@@ -98,7 +96,6 @@
       padding: 10px 16px; border-radius: 8px; font-weight: 700; font-size: 0.88rem; white-space: nowrap;
     }
 
-    /* SEO & FAQ Section */
     .seo-card {
       margin-top: 22px; background: var(--card); border: 1px solid var(--border);
       border-radius: 14px; padding: 20px;
@@ -120,7 +117,6 @@
       <p>Kisi bhi link, UPI payment, ya WhatsApp chat ka instant QR banayein — tracking chahiye to UTM bhi add karein</p>
     </header>
 
-    <!-- Top Promo / Future AdSense Slot -->
     <div class="ad-banner">
       🚀 Building a brand or startup? Grow faster with
       <a href="https://linkedin.com" target="_blank" rel="noopener">Ajeet Craft & Scale Agency (AC&SA / ACSA)</a>
@@ -134,7 +130,6 @@
           <button class="mode-btn" type="button" data-mode="upi">💸 UPI Payment</button>
         </div>
 
-        <!-- Mode 1: Website URL + UTM -->
         <div id="panel-url">
           <label for="baseUrl">Link / Website URL *</label>
           <input id="baseUrl" type="url" value="https://linkedin.com" placeholder="https://example.com ya apna link dalein" />
@@ -171,7 +166,6 @@
           </div>
         </div>
 
-        <!-- Mode 2: WhatsApp Direct QR -->
         <div id="panel-wa" style="display:none;">
           <label for="waPhone">WhatsApp Number (with 91 country code) *</label>
           <input id="waPhone" type="tel" placeholder="919621380031" />
@@ -179,7 +173,6 @@
           <input id="waText" type="text" placeholder="Hi! I scanned your QR code." />
         </div>
 
-        <!-- Mode 3: UPI Payment QR -->
         <div id="panel-upi" style="display:none;">
           <label for="upiId">UPI ID (VPA) *</label>
           <input id="upiId" type="text" placeholder="yourname@okaxis ya mobile@upi" />
@@ -223,7 +216,6 @@
       </div>
     </div>
 
-    <!-- Inbound Agency Lead Section -->
     <div class="agency-box">
       <div>
         <h3>Need Logo Design, Video Editing, or Social Media Growth?</h3>
@@ -232,7 +224,6 @@
       <a class="btn-wa" href="https://wa.me" target="_blank" rel="noopener">Chat on WhatsApp →</a>
     </div>
 
-    <!-- SEO Guide & FAQs for Google Indexing -->
     <section class="seo-card">
       <h2>Free Online QR Code Generator with UTM Tracking</h2>
       <p>Built by <strong>Ajeet Kumar</strong> (Founder of <strong>Ajeet Craft & Scale Agency — AC&SA / ACSA</strong>), this free browser-based QR code generator helps Indian founders, creators, and local businesses create clean, scannable QR codes without watermarks or expiry.</p>
@@ -280,7 +271,7 @@
         const phone = el('waPhone').value.replace(/\D/g, '');
         if (!phone) return '';
         const txt = el('waText').value.trim();
-        return txt ? `https://wa.me{phone}?text=${encodeURIComponent(txt)}` : `https://wa.me{phone}`;
+        return txt ? 'https://wa.me' + phone + '?text=' + encodeURIComponent(txt) : 'https://wa.me' + phone;
       }
 
       if (currentTab === 'upi') {
@@ -288,8 +279,8 @@
         if (!pa) return '';
         const pn = encodeURIComponent(el('upiName').value.trim() || 'Merchant');
         const am = el('upiAmt').value.trim();
-        let upi = `upi://pay?pa=${pa}&pn=${pn}&cu=INR`;
-        if (am) upi += `&am=${am}`;
+        let upi = 'upi://pay?pa=' + pa + '&pn=' + pn + '&cu=INR';
+        if (am) upi += '&am=' + am;
         return upi;
       }
       return '';
@@ -298,7 +289,7 @@
     function showFallbackImg(finalData) {
       const dark = el('qrDark').value.replace('#', '');
       const light = el('qrLight').value.replace('#', '');
-      const apiUrl = `https://qrserver.com{dark}&bgcolor=${light}&data=${encodeURIComponent(finalData)}`;
+      const apiUrl = 'https://qrserver.com' + dark + '&bgcolor=' + light + '&data=' + encodeURIComponent(finalData);
       const img = el('qrImg');
       el('qrCanvas').style.display = 'none';
       img.style.display = 'block';
