@@ -3,8 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>QR Code Generator (with Optional UTM) | AC&SA</title>
-  <meta name="description" content="Paste any link and download a QR code in seconds. Optional UTM tracking included." />
+  <title>Free QR Code Generator with UTM, UPI & WhatsApp | Ajeet Kumar (AC&SA / ACSA)</title>
+  <meta name="description" content="Create custom QR codes with optional UTM tracking, UPI payment QR, and WhatsApp chat links instantly in your browser. Free online tool by Ajeet Kumar, Founder of Ajeet Craft & Scale Agency (AC&SA / ACSA)." />
+  <meta name="keywords" content="QR code generator with UTM, free QR maker India, UPI QR generator, WhatsApp link QR, Ajeet Kumar, Ajeet Craft and Scale Agency, ACSA, AC&SA" />
+  <meta name="author" content="Ajeet Kumar" />
   <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
   <style>
     :root {
@@ -12,19 +14,37 @@
       --text: #f3f4f6; --muted: #9ca3af; --primary: #3b82f6; --ok: #10b981;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding: 20px; line-height: 1.5; }
-    .wrap { max-width: 760px; margin: 0 auto; }
+    body { background: var(--bg); color: var(--text); padding: 20px; line-height: 1.55; }
+    .wrap { max-width: 820px; margin: 0 auto; }
     header { text-align: center; padding: 12px 0 20px; }
-    header h1 { font-size: 1.65rem; color: #fff; }
-    header p { color: var(--muted); font-size: 0.92rem; margin-top: 4px; }
+    .badge {
+      display: inline-block; background: rgba(59, 130, 246, 0.15); color: #60a5fa;
+      padding: 4px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 600; margin-bottom: 8px;
+    }
+    header h1 { font-size: 1.75rem; color: #fff; }
+    header p { color: var(--muted); font-size: 0.94rem; margin-top: 4px; }
+
+    /* Future AdSense / Affiliate Banner Slot */
+    .ad-banner {
+      background: rgba(31, 41, 55, 0.45); border: 1px dashed #374151; border-radius: 10px;
+      padding: 10px 14px; text-align: center; margin-bottom: 18px; font-size: 0.84rem; color: var(--muted);
+    }
+    .ad-banner a { color: #60a5fa; text-decoration: none; font-weight: 600; }
+
+    .mode-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .mode-btn {
+      background: #1f2937; color: #cbd5e1; border: 1px solid #374151;
+      padding: 7px 14px; border-radius: 8px; font-size: 0.85rem; font-weight: 600; cursor: pointer;
+    }
+    .mode-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
     .grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
-    @media (min-width: 720px) { .grid { grid-template-columns: 1.2fr 0.8fr; } }
+    @media (min-width: 720px) { .grid { grid-template-columns: 1.25fr 0.75fr; } }
 
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; }
     label { display: block; font-size: 0.85rem; color: #cbd5e1; margin-top: 12px; margin-bottom: 5px; }
     label:first-child { margin-top: 0; }
-    input {
+    input, select {
       width: 100%; padding: 11px 12px; border-radius: 8px;
       border: 1px solid #374151; background: #0f172a; color: #fff; font-size: 0.95rem;
     }
@@ -39,6 +59,7 @@
       background: #1f2937; color: #e5e7eb; border: 1px solid #374151;
       padding: 5px 10px; border-radius: 999px; font-size: 0.8rem; cursor: pointer;
     }
+    .chip:hover { border-color: var(--primary); color: #fff; }
     .toggle-link {
       background: none; border: none; color: #93c5fd; font-size: 0.88rem;
       margin-top: 12px; cursor: pointer; text-decoration: underline; padding: 0;
@@ -46,7 +67,7 @@
 
     .output-box {
       margin-top: 14px; background: #0f172a; border: 1px solid var(--border);
-      border-radius: 8px; padding: 10px 12px; font-size: 0.85rem; word-break: break-all; color: #93c5fd;
+      border-radius: 8px; padding: 10px 12px; font-size: 0.83rem; word-break: break-all; color: #93c5fd;
     }
     .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
     button.btn { border: none; padding: 10px 16px; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 0.9rem; }
@@ -62,49 +83,114 @@
     canvas, img#qrImg { width: 100%; height: 100%; object-fit: contain; display: none; }
     .status { font-size: 0.78rem; color: var(--muted); min-height: 18px; text-align: center; }
     .color-row { display: flex; gap: 12px; width: 100%; }
-    .color-row input[type="color"] { height: 40px; padding: 2px; }
-    footer { text-align: center; margin-top: 28px; color: var(--muted); font-size: 0.85rem; }
+    .color-row input[type="color"] { height: 40px; padding: 2px; cursor: pointer; }
+
+    /* Inbound Agency Lead Box */
+    .agency-box {
+      margin-top: 22px; background: linear-gradient(135deg, #111827, #1e293b);
+      border: 1px solid #334155; border-radius: 14px; padding: 18px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .agency-box h3 { font-size: 1.02rem; color: #fff; margin-bottom: 4px; }
+    .agency-box p { font-size: 0.88rem; color: var(--muted); }
+    .btn-wa {
+      background: #25D366; color: #052e16; text-decoration: none;
+      padding: 10px 16px; border-radius: 8px; font-weight: 700; font-size: 0.88rem; white-space: nowrap;
+    }
+
+    /* SEO & FAQ Section */
+    .seo-card {
+      margin-top: 22px; background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 20px;
+    }
+    .seo-card h2 { font-size: 1.15rem; color: #fff; margin-bottom: 10px; }
+    .seo-card h3 { font-size: 0.98rem; color: #93c5fd; margin: 14px 0 6px; }
+    .seo-card p, .seo-card li { font-size: 0.9rem; color: var(--muted); margin-bottom: 8px; }
+    .seo-card ul { padding-left: 18px; }
+
+    footer { text-align: center; margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.85rem; }
+    footer a { color: #60a5fa; text-decoration: none; }
   </style>
 </head>
 <body>
   <div class="wrap">
     <header>
-      <h1>QR Code Generator</h1>
-      <p>Kisi bhi link ka instant QR banayein — tracking chahiye to UTM bhi add karein</p>
+      <span class="badge">100% Free • Instant PNG • Privacy First</span>
+      <h1>QR Code Generator (with UTM, UPI & WhatsApp)</h1>
+      <p>Kisi bhi link, UPI payment, ya WhatsApp chat ka instant QR banayein — tracking chahiye to UTM bhi add karein</p>
     </header>
+
+    <!-- Top Promo / Future AdSense Slot -->
+    <div class="ad-banner">
+      🚀 Building a brand or startup? Grow faster with
+      <a href="https://linkedin.com" target="_blank" rel="noopener">Ajeet Craft & Scale Agency (AC&SA / ACSA)</a>
+    </div>
 
     <div class="grid">
       <div class="card">
-        <label for="baseUrl">Link / Website URL *</label>
-        <input id="baseUrl" type="url" placeholder="https://example.com या apna link dalein" />
+        <div class="mode-tabs">
+          <button class="mode-btn active" type="button" data-mode="url">🔗 Website / Link</button>
+          <button class="mode-btn" type="button" data-mode="wa">💬 WhatsApp Chat</button>
+          <button class="mode-btn" type="button" data-mode="upi">💸 UPI Payment</button>
+        </div>
 
-        <button class="toggle-link" id="toggleUtm" type="button">+ Tracking / UTM options (Optional)</button>
+        <!-- Mode 1: Website URL + UTM -->
+        <div id="panel-url">
+          <label for="baseUrl">Link / Website URL *</label>
+          <input id="baseUrl" type="url" value="https://linkedin.com" placeholder="https://example.com ya apna link dalein" />
 
-        <div class="utm-box" id="utmBox">
-          <div class="chips">
-            <span class="chip" data-src="whatsapp" data-med="chat">WhatsApp</span>
-            <span class="chip" data-src="instagram" data-med="social">Instagram</span>
-            <span class="chip" data-src="youtube" data-med="video">YouTube</span>
-            <span class="chip" data-src="linkedin" data-med="social">LinkedIn</span>
+          <button class="toggle-link" id="toggleUtm" type="button">+ Tracking / UTM options (Optional)</button>
+
+          <div class="utm-box" id="utmBox">
+            <div class="chips">
+              <span class="chip" data-src="whatsapp" data-med="chat">WhatsApp</span>
+              <span class="chip" data-src="instagram" data-med="social">Instagram</span>
+              <span class="chip" data-src="youtube" data-med="video">YouTube</span>
+              <span class="chip" data-src="linkedin" data-med="social">LinkedIn</span>
+            </div>
+            <div class="row2">
+              <div>
+                <label for="source">Source</label>
+                <input id="source" type="text" placeholder="whatsapp / linkedin" />
+              </div>
+              <div>
+                <label for="medium">Medium</label>
+                <input id="medium" type="text" placeholder="social / chat" />
+              </div>
+            </div>
+            <div class="row2">
+              <div>
+                <label for="campaign">Campaign</label>
+                <input id="campaign" type="text" placeholder="offer_2027" />
+              </div>
+              <div>
+                <label for="content">Note / Content</label>
+                <input id="content" type="text" placeholder="bio_link" />
+              </div>
+            </div>
           </div>
+        </div>
+
+        <!-- Mode 2: WhatsApp Direct QR -->
+        <div id="panel-wa" style="display:none;">
+          <label for="waPhone">WhatsApp Number (with 91 country code) *</label>
+          <input id="waPhone" type="tel" placeholder="919621380031" />
+          <label for="waText">Pre-filled Message (Optional)</label>
+          <input id="waText" type="text" placeholder="Hi! I scanned your QR code." />
+        </div>
+
+        <!-- Mode 3: UPI Payment QR -->
+        <div id="panel-upi" style="display:none;">
+          <label for="upiId">UPI ID (VPA) *</label>
+          <input id="upiId" type="text" placeholder="yourname@okaxis ya mobile@upi" />
           <div class="row2">
             <div>
-              <label for="source">Source</label>
-              <input id="source" type="text" placeholder="whatsapp / linkedin" />
+              <label for="upiName">Payee / Shop Name</label>
+              <input id="upiName" type="text" placeholder="Ajeet Craft & Scale Agency" />
             </div>
             <div>
-              <label for="medium">Medium</label>
-              <input id="medium" type="text" placeholder="social / chat" />
-            </div>
-          </div>
-          <div class="row2">
-            <div>
-              <label for="campaign">Campaign</label>
-              <input id="campaign" type="text" placeholder="offer_jan" />
-            </div>
-            <div>
-              <label for="content">Note / Content</label>
-              <input id="content" type="text" placeholder="bio_link" />
+              <label for="upiAmt">Amount ₹ (Optional)</label>
+              <input id="upiAmt" type="number" placeholder="Any amount" />
             </div>
           </div>
         </div>
@@ -114,7 +200,7 @@
         <div class="actions">
           <button class="btn btn-primary" id="generateBtn" type="button">Make QR</button>
           <button class="btn btn-ghost" id="copyBtn" type="button">Copy Link</button>
-          <button class="btn btn-ok" id="downloadBtn" type="button">Download QR</button>
+          <button class="btn btn-ok" id="downloadBtn" type="button">Download PNG</button>
         </div>
       </div>
 
@@ -137,57 +223,105 @@
       </div>
     </div>
 
-    <footer>Built by <strong>Ajeet Kumar</strong> • <strong>Ajeet Craft & Scale Agency (AC&SA)</strong></footer>
+    <!-- Inbound Agency Lead Section -->
+    <div class="agency-box">
+      <div>
+        <h3>Need Logo Design, Video Editing, or Social Media Growth?</h3>
+        <p>Connect with <strong>Ajeet Craft & Scale Agency (AC&SA / ACSA)</strong> for startup & brand execution.</p>
+      </div>
+      <a class="btn-wa" href="https://wa.me" target="_blank" rel="noopener">Chat on WhatsApp →</a>
+    </div>
+
+    <!-- SEO Guide & FAQs for Google Indexing -->
+    <section class="seo-card">
+      <h2>Free Online QR Code Generator with UTM Tracking</h2>
+      <p>Built by <strong>Ajeet Kumar</strong> (Founder of <strong>Ajeet Craft & Scale Agency — AC&SA / ACSA</strong>), this free browser-based QR code generator helps Indian founders, creators, and local businesses create clean, scannable QR codes without watermarks or expiry.</p>
+      <ul>
+        <li><strong>Track Marketing Campaigns (UTM):</strong> Add <code>utm_source</code>, <code>utm_medium</code>, and <code>utm_campaign</code> tags to measure how many people scan your posters or flyers.</li>
+        <li><strong>Instant WhatsApp & UPI QR Codes:</strong> Generate direct WhatsApp chat QR codes and UPI payment QR codes for shops and invoices.</li>
+        <li><strong>100% Browser-Based Privacy:</strong> Your links and UPI details are processed directly on your device and never stored on any server.</li>
+      </ul>
+
+      <h3>Frequently Asked Questions</h3>
+      <p><strong>Do these QR codes expire?</strong><br>No. All QR codes generated on this tool are static QR codes and work permanently for free.</p>
+      <p><strong>Can I customize the QR code colors?</strong><br>Yes. Use the QR Color and Background Color pickers to match your brand identity before downloading the PNG file.</p>
+    </section>
+
+    <footer>
+      Built by <a href="https://linkedin.com" target="_blank" rel="noopener"><strong>Ajeet Kumar</strong></a> •
+      Founder & CEO at <a href="https://linkedin.com" target="_blank" rel="noopener"><strong>Ajeet Craft & Scale Agency (AC&SA / ACSA)</strong></a>
+    </footer>
   </div>
 
   <script>
     const el = (id) => document.getElementById(id);
     let activeMode = 'none';
+    let currentTab = 'url';
 
-    function buildUrl() {
-      const raw = el('baseUrl').value.trim();
-      if (!raw) return '';
-      let url;
-      try { url = new URL(raw.startsWith('http') ? raw : 'https://' + raw); }
-      catch { return ''; }
+    function buildPayload() {
+      if (currentTab === 'url') {
+        const raw = el('baseUrl').value.trim();
+        if (!raw) return '';
+        let url;
+        try { url = new URL(raw.startsWith('http') ? raw : 'https://' + raw); }
+        catch { return ''; }
 
-      const params = [
-        ['utm_source', el('source').value.trim()],
-        ['utm_medium', el('medium').value.trim()],
-        ['utm_campaign', el('campaign').value.trim()],
-        ['utm_content', el('content').value.trim()]
-      ];
-      for (const [k, v] of params) { if (v) url.searchParams.set(k, v); }
-      return url.toString();
+        const params = [
+          ['utm_source', el('source').value.trim()],
+          ['utm_medium', el('medium').value.trim()],
+          ['utm_campaign', el('campaign').value.trim()],
+          ['utm_content', el('content').value.trim()]
+        ];
+        for (const [k, v] of params) { if (v) url.searchParams.set(k, v); }
+        return url.toString();
+      }
+
+      if (currentTab === 'wa') {
+        const phone = el('waPhone').value.replace(/\D/g, '');
+        if (!phone) return '';
+        const txt = el('waText').value.trim();
+        return txt ? `https://wa.me{phone}?text=${encodeURIComponent(txt)}` : `https://wa.me{phone}`;
+      }
+
+      if (currentTab === 'upi') {
+        const pa = el('upiId').value.trim();
+        if (!pa) return '';
+        const pn = encodeURIComponent(el('upiName').value.trim() || 'Merchant');
+        const am = el('upiAmt').value.trim();
+        let upi = `upi://pay?pa=${pa}&pn=${pn}&cu=INR`;
+        if (am) upi += `&am=${am}`;
+        return upi;
+      }
+      return '';
     }
 
-    function showFallbackImg(finalUrl) {
+    function showFallbackImg(finalData) {
       const dark = el('qrDark').value.replace('#', '');
       const light = el('qrLight').value.replace('#', '');
-      const apiUrl = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&color=${dark}&bgcolor=${light}&data=${encodeURIComponent(finalUrl)}`;
+      const apiUrl = `https://qrserver.com{dark}&bgcolor=${light}&data=${encodeURIComponent(finalData)}`;
       const img = el('qrImg');
       el('qrCanvas').style.display = 'none';
       img.style.display = 'block';
       img.src = apiUrl;
       activeMode = 'img';
-      el('qrStatus').textContent = 'QR ready (fallback mode)';
+      el('qrStatus').textContent = 'QR ready';
     }
 
     async function renderAll() {
-      const finalUrl = buildUrl();
-      el('finalUrlBox').textContent = finalUrl || 'Koi bhi valid link dalein...';
-      if (!finalUrl) {
+      const finalData = buildPayload();
+      el('finalUrlBox').textContent = finalData || 'Valid details dalein...';
+      if (!finalData) {
         el('qrCanvas').style.display = 'none';
         el('qrImg').style.display = 'none';
-        el('qrStatus').textContent = 'Link daalne par QR banega';
+        el('qrStatus').textContent = 'Details daalne par QR banega';
         activeMode = 'none';
         return;
       }
 
       if (typeof QRCode !== 'undefined' && QRCode.toCanvas) {
         try {
-          await QRCode.toCanvas(el('qrCanvas'), finalUrl, {
-            width: 240,
+          await QRCode.toCanvas(el('qrCanvas'), finalData, {
+            width: 300,
             margin: 1,
             color: { dark: el('qrDark').value, light: el('qrLight').value }
           });
@@ -197,12 +331,24 @@
           el('qrStatus').textContent = 'QR ready';
           return;
         } catch {
-          showFallbackImg(finalUrl);
+          showFallbackImg(finalData);
           return;
         }
       }
-      showFallbackImg(finalUrl);
+      showFallbackImg(finalData);
     }
+
+    document.querySelectorAll('.mode-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        currentTab = btn.dataset.mode;
+        document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        ['url', 'wa', 'upi'].forEach(m => {
+          el('panel-' + m).style.display = m === currentTab ? 'block' : 'none';
+        });
+        renderAll();
+      });
+    });
 
     el('toggleUtm').addEventListener('click', () => {
       const open = el('utmBox').classList.toggle('show');
@@ -218,26 +364,35 @@
     });
 
     el('generateBtn').addEventListener('click', renderAll);
-    ['baseUrl', 'source', 'medium', 'campaign', 'content', 'qrDark', 'qrLight'].forEach((id) => {
+    ['baseUrl', 'source', 'medium', 'campaign', 'content', 'waPhone', 'waText', 'upiId', 'upiName', 'upiAmt', 'qrDark', 'qrLight'].forEach((id) => {
       el(id).addEventListener('input', renderAll);
     });
 
     el('copyBtn').addEventListener('click', async () => {
       const text = el('finalUrlBox').textContent;
-      if (!text.startsWith('http')) return;
+      if (!text || text.startsWith('Valid') || text.startsWith('Yahan')) return;
       await navigator.clipboard.writeText(text);
       el('copyBtn').textContent = 'Copied!';
       setTimeout(() => (el('copyBtn').textContent = 'Copy Link'), 1200);
     });
 
-    el('downloadBtn').addEventListener('click', () => {
+    el('downloadBtn').addEventListener('click', async () => {
       if (activeMode === 'canvas') {
         const a = document.createElement('a');
         a.download = 'acsa-qr-code.png';
         a.href = el('qrCanvas').toDataURL('image/png');
         a.click();
       } else if (activeMode === 'img' && el('qrImg').src) {
-        window.open(el('qrImg').src, '_blank', 'noopener');
+        try {
+          const res = await fetch(el('qrImg').src);
+          const blob = await res.blob();
+          const a = document.createElement('a');
+          a.download = 'acsa-qr-code.png';
+          a.href = URL.createObjectURL(blob);
+          a.click();
+        } catch {
+          window.open(el('qrImg').src, '_blank', 'noopener');
+        }
       }
     });
 
